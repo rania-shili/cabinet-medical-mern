@@ -11,7 +11,7 @@ const PORT = process.env.PORT || 5000;
 app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
 app.get('/', (req, res) => res.json({ message: 'API Cabinet médical' }));
-
+app.use('/api/auth', require('./routes/authRoutes'));
 
 app.use((err, req, res, next) => {
   if (err.code === 11000) return res.status(409).json({ message: 'Cette valeur existe déjà (email, créneau ou consultation).' });

@@ -8,7 +8,17 @@ const connectDB = require('./config/db');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors({ origin: [process.env.CLIENT_URL, 'http://localhost:5173', 'http://localhost:5174', 'http://127.0.0.1:5173'] }));
+const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173')
+  .split(',').map((o) => o.trim());
+
+app.use(cors({
+  origin: (origin, cb) => {
+    if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+    cb(new Error('Origine bloquée par CORS'));
+  }
+}));
+
+app.get('/api/health', (req, res) => res.json({ status: 'OK' }));
 app.use(express.json());
 app.get('/', (req, res) => res.json({ message: 'API Cabinet médical' }));
 app.use('/api/auth', require('./routes/authRoutes'));
